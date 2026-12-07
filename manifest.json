@@ -1,23 +1,23 @@
 {
-  "name": "رفيق - لوحة قيادة أكورد 2011",
-  "short_name": "رفيق",
-  "description": "لوحة قيادة ذكية متكاملة لشاشة السيارة والجوال مع OBD2 ومساعد صوتي وموسيقى وخرائط",
+  "name": "أبكس درايف • نظام السيارة المتكامل",
+  "short_name": "أبكس درايف",
+  "description": "منصة قيادة وتشخيص وملاحة وترفيه متكاملة لهوندا أكورد 2011 وشاشات السيارة",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#080c18",
+  "theme_color": "#080c18",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
