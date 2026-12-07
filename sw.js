@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rafeeq-accord-v1';
+const CACHE_NAME = 'rafeeq-accord-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -11,460 +11,783 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --border: #1e293b;
+      --bg: #0a0f1d;
+      --surface: #121a2e;
+      --surface-2: #18233d;
+      --border: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
+      --cyan: #2dd4bf;
+      --blue: #38bdf8;
       --ok: #22c55e;
-      --warn: #eab308;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --cold: #3b82f6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: var(--bg);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: radial-gradient(circle at top center, #131f3a 0%, var(--bg) 65%);
       color: var(--text);
-      height: 100vh;
+      height: 100%;
+      width: 100%;
       overflow: hidden;
+    }
+    body {
       display: flex;
       flex-direction: column;
-      padding: 10px 14px;
-      gap: 10px;
-    }
-    header {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 14px;
     }
-    .clock-box { display: flex; align-items: baseline; gap: 12px; }
-    .clock { font-size: 1.75rem; font-weight: 800; color: var(--accent); }
-    .date { font-size: 0.85rem; color: var(--muted); }
-    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    button {
-      background: #1e293b;
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 6px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .conn-badge .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #64748b;
+    }
+    .conn-badge.connected {
+      color: #4ade80;
+      border-color: rgba(34,197,94,0.4);
+      background: rgba(34,197,94,0.12);
+    }
+    .conn-badge.connected .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    .time-block { text-align: left; }
+    .time-main { font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; }
+    .time-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .greeting-tag { font-size: 0.78rem; color: #fbbf24; font-weight: 600; margin-top: 2px; }
+
+    /* Fault Alert Banner */
+    .fault-pill {
+      display: none;
+      margin: 4px 16px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .fault-pill.show { display: flex; }
+    .fault-pill button {
+      background: var(--danger);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    button.primary { background: #0284c7; border-color: #38bdf8; }
-    button.active { background: #15803d; border-color: #22c55e; }
-    button.danger { background: #991b1b; border-color: #ef4444; }
-    .status-pill {
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: #1e293b;
-      color: var(--muted);
-    }
-    .status-pill.connected { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
 
-    .fault-banner {
-      display: none;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid var(--danger);
-      color: #fca5a5;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .fault-banner.show { display: flex; }
-
-    main {
+    /* Views Container */
+    .views-wrap {
       flex: 1;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 10px;
-      min-height: 0;
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 16px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 0;
     }
+    .view-section { display: none; flex-direction: column; gap: 12px; height: 100%; }
+    .view-section.active { display: flex; }
 
-    /* Speed Gauge */
-    .speed-panel { align-items: center; justify-content: center; position: relative; }
-    .limit-sign {
+    /* Quick Action Chips */
+    .chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chip.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(56,189,248,0.4); }
+    .chip.active-state { background: rgba(34,197,94,0.18); border-color: #22c55e; color: #86efac; }
+
+    /* Main Arc Speedometer */
+    .hero-gauge-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto;
+      width: 240px;
+      height: 205px;
+      flex-shrink: 0;
+    }
+    .speed-limit-badge {
       position: absolute;
-      top: 12px;
-      left: 12px;
+      top: 8px;
+      left: 10px;
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: #fff;
-      color: #000;
-      border: 4px solid var(--danger);
+      background: #ffffff;
+      color: #0f172a;
+      border: 4px solid #ef4444;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      z-index: 2;
     }
-    .speed-ring {
-      width: 185px;
-      height: 185px;
-      border-radius: 50%;
-      border: 10px solid var(--ok);
+    .gauge-svg { width: 230px; height: 195px; overflow: visible; }
+    .gauge-bg { fill: none; stroke: #1e293b; stroke-width: 14; stroke-linecap: round; }
+    .gauge-arc {
+      fill: none;
+      stroke: url(#speedGrad);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.3s ease;
+    }
+    .gauge-center {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -48%);
+      text-align: center;
+    }
+    .speed-number { font-size: 3.7rem; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+    .speed-unit { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .speed-source-tag { font-size: 0.7rem; color: var(--cyan); margin-top: 3px; }
+
+    /* 4 Circular Mini Telemetry Cards */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.3s, box-shadow 0.3s;
+      text-align: center;
+      transition: 0.25s;
     }
-    .speed-ring.warn { border-color: var(--warn); }
-    .speed-ring.danger { border-color: var(--danger); box-shadow: 0 0 24px rgba(239,68,68,0.45); }
-    .speed-val { font-size: 3.6rem; font-weight: 900; line-height: 1; }
-    .speed-unit { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
-    .speed-src { font-size: 0.75rem; color: var(--accent); margin-top: 6px; }
+    .mini-card.hidden-pid { display: none; }
+    .mini-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid #26334d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .mini-ring::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .mini-card.cold .mini-ring { border-color: rgba(59,130,246,0.45); }
+    .mini-card.cold .mini-ring::before { background: var(--cold); }
+    .mini-card.ok .mini-ring { border-color: rgba(34,197,94,0.45); }
+    .mini-card.ok .mini-ring::before { background: var(--ok); }
+    .mini-card.warn .mini-ring { border-color: rgba(245,158,11,0.55); }
+    .mini-card.warn .mini-ring::before { background: var(--warn); }
+    .mini-card.danger .mini-ring { border-color: rgba(239,68,68,0.7); box-shadow: 0 0 12px rgba(239,68,68,0.3); }
+    .mini-card.danger .mini-ring::before { background: var(--danger); }
+    .mini-title { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
-    /* Telemetry Grid */
-    .metrics {
+    /* Stats Row (Max & Avg Speed) */
+    .stats-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      height: 100%;
+      gap: 10px;
     }
-    .metric-card {
-      background: #0f172a;
+    .stat-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-right: 4px solid var(--ok);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-num { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+
+    /* Sub-pages Cards */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      gap: 10px;
     }
-    .metric-card.cold { border-right-color: var(--cold); }
-    .metric-card.ok { border-right-color: var(--ok); }
-    .metric-card.warn { border-right-color: var(--warn); }
-    .metric-card.danger { border-right-color: var(--danger); }
-    .metric-card.hidden-unsupported { display: none; }
-    .m-label { font-size: 0.8rem; color: var(--muted); }
-    .m-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
-    .m-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-
-    /* Right Column: AI + Media + Map */
-    .side-stack { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-    .box {
-      background: #0f172a;
+    .card-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.95rem; color: var(--blue); }
+    .btn-action {
+      background: var(--surface-2);
       border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
       border-radius: 12px;
-      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .box-title { font-size: 0.82rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .ai-reply { font-size: 0.84rem; color: #e2e8f0; min-height: 34px; line-height: 1.4; }
-    .row-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .map-frame { width: 100%; height: 86px; border: 0; border-radius: 8px; background: #1e293b; }
+    .btn-action.primary { background: #0284c7; border-color: #38bdf8; }
+    .map-embed { width: 100%; height: 220px; border: 0; border-radius: 12px; background: #1e293b; }
 
-    /* Driving Focus Mode (> 10 km/h) */
-    body.driving-mode .hide-while-driving { display: none !important; }
-    body.driving-mode main { grid-template-columns: 1.2fr 1fr; }
+    /* Floating Mic Button */
+    .fab-mic {
+      position: fixed;
+      bottom: 76px;
+      left: 16px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf, #0284c7);
+      border: 2px solid rgba(255,255,255,0.25);
+      color: #06101f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      z-index: 20;
+    }
+    .fab-mic.listening {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+    /* AI Toast Overlay */
+    .ai-toast {
+      display: none;
+      position: fixed;
+      bottom: 136px;
+      left: 16px;
+      right: 16px;
+      background: rgba(18, 26, 46, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #f8fafc;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      z-index: 25;
+    }
+    .ai-toast.show { display: block; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #0e1526;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px 8px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-item svg { width: 20px; height: 20px; }
+    .nav-item.active {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Landscape Car Head-Unit Layout */
+    @media (orientation: landscape) and (min-width: 640px) {
+      .topbar { padding: 8px 18px 4px; }
+      .time-main { font-size: 1.45rem; }
+      .views-wrap { padding: 4px 18px 8px; }
+      #view-home.active {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        grid-template-rows: auto 1fr;
+        align-items: center;
+        gap: 8px 16px;
+      }
+      #view-home .chip-row { grid-column: 1 / -1; justify-content: flex-start; }
+      #view-home .hero-gauge-wrap { width: 215px; height: 185px; }
+      #view-home .right-col-landscape { display: flex; flex-direction: column; gap: 10px; }
+      .fab-mic { bottom: 68px; left: 18px; width: 46px; height: 46px; }
+      .bottom-nav { padding: 5px 18px; }
+    }
+
+    /* Driving Focus Mode (> 10 km/h hides non-essential clutter) */
+    body.driving-mode .hide-driving { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="clock-box">
-      <div class="clock" id="clock">--:--</div>
-      <div class="date" id="dateText">أكورد 2011 • 2.4L</div>
-      <span class="status-pill" id="connStatus">غير متصل</span>
-    </div>
-    <div class="top-actions">
-      <button class="primary" id="btnBleConnect">اتصال بلوتوث OBD2</button>
-      <button id="btnAutoBoot" class="hide-while-driving">تفعيل الفتح التلقائي</button>
-      <button id="btnFocusToggle">وضع القيادة</button>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="conn-badge" id="btnConnect" onclick="connectOBD()">
+      <span class="dot"></span>
+      <span id="connLabel">غير متصل</span>
+    </button>
+
+    <div class="time-block">
+      <div class="time-main" id="clockText">--:--</div>
+      <div class="time-sub" id="dateText">هوندا أكورد 2011 • 2.4L</div>
+      <div class="greeting-tag" id="greetTag">أهلاً وسهلاً ☀️</div>
     </div>
   </header>
 
-  <div class="fault-banner" id="faultBanner">
-    <span id="faultText">تنبيه عطل حقيقي: P0848 - حساس ضغط زيت الجير الثالث</span>
-    <button class="danger" onclick="clearFaultLog()">مسح السجل</button>
+  <!-- Real Fault Banner (P0848 focus, ignores fake C0300/C0301/C0700) -->
+  <div class="fault-pill" id="faultBanner">
+    <span id="faultMsg">عطل P0848: حساس ضغط زيت الجير الثالث (28600-R94-004)</span>
+    <button onclick="clearFaults()">مسح</button>
   </div>
 
-  <main>
-    <!-- Speed Panel -->
-    <section class="panel speed-panel">
-      <div class="limit-sign">120</div>
-      <div class="speed-ring" id="speedRing">
-        <div class="speed-val" id="speedVal">0</div>
-        <div class="speed-unit">كم/س</div>
-        <div class="speed-src" id="speedSrc">المصدر: بانتظار OBD2 / GPS</div>
+  <!-- Main Content Views -->
+  <div class="views-wrap">
+
+    <!-- 1. HOME VIEW -->
+    <section class="view-section active" id="view-home">
+      <div class="chip-row hide-driving">
+        <button class="chip primary" onclick="connectOBD()">اتصال بلوتوث OBD2</button>
+        <button class="chip" onclick="triggerVoice()">اسأل رفيق</button>
+        <button class="chip" id="btnAutoBoot" onclick="toggleAutoBoot()">الفتح التلقائي</button>
+        <button class="chip" id="btnFocusManual" onclick="toggleManualFocus()">وضع القيادة</button>
+      </div>
+
+      <!-- Arc Speedometer -->
+      <div class="hero-gauge-wrap">
+        <div class="speed-limit-badge">120</div>
+        <svg class="gauge-svg" viewBox="0 0 240 200">
+          <defs>
+            <linearGradient id="speedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2dd4bf" />
+              <stop offset="65%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#ef4444" />
+            </linearGradient>
+          </defs>
+          <!-- 240-degree open arc -->
+          <path class="gauge-bg" d="M 48 165 A 88 88 0 1 1 192 165" />
+          <path class="gauge-arc" id="speedArc" d="M 48 165 A 88 88 0 1 1 192 165" />
+        </svg>
+        <div class="gauge-center">
+          <div class="speed-number" id="speedVal">0</div>
+          <div class="speed-unit">كم/س</div>
+          <div class="speed-source-tag" id="speedSrc">GPS احتياطي</div>
+        </div>
+      </div>
+
+      <div class="right-col-landscape">
+        <!-- 4 Circular Telemetry Indicators -->
+        <div class="mini-grid">
+          <div class="mini-card ok" id="cardFuel">
+            <div class="mini-ring" id="fuelVal">--</div>
+            <div class="mini-title">الوقود</div>
+          </div>
+          <div class="mini-card cold" id="cardTemp">
+            <div class="mini-ring" id="tempVal">--</div>
+            <div class="mini-title">حرارة المحرك</div>
+          </div>
+          <div class="mini-card ok" id="cardVolt">
+            <div class="mini-ring" id="voltVal">--</div>
+            <div class="mini-title">جهد البطارية</div>
+          </div>
+          <div class="mini-card ok" id="cardRpm">
+            <div class="mini-ring" id="rpmVal">--</div>
+            <div class="mini-title">دوران المحرك</div>
+          </div>
+        </div>
+
+        <!-- Max & Average Speed -->
+        <div class="stats-row hide-driving">
+          <div class="stat-box">
+            <div class="stat-label">متوسط السرعة</div>
+            <div class="stat-num" id="avgSpeedVal">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">أقصى سرعة</div>
+            <div class="stat-num" id="maxSpeedVal">0</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Vehicle Metrics -->
-    <section class="panel">
-      <div class="metrics">
-        <div class="metric-card ok" id="cardRpm">
-          <span class="m-label">دورات المحرك (RPM)</span>
-          <span class="m-val" id="rpmVal">--</span>
-          <span class="m-sub" id="engineState">المحرك متوقف</span>
+    <!-- 2. CAR DIAGNOSTICS VIEW -->
+    <section class="view-section" id="view-car">
+      <div class="card-box">
+        <div class="card-header">
+          <span>حالة المحرك والجير • أكورد 2011 (2.4L)</span>
+          <button class="btn-action primary" onclick="connectOBD()">فحص الآن</button>
         </div>
-        <div class="metric-card cold" id="cardTemp">
-          <span class="m-label">حرارة المحرك</span>
-          <span class="m-val" id="tempVal">-- °C</span>
-          <span class="m-sub">تنبيه فوق 103° (5 ثوانٍ)</span>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.5;">
+          • أقل فولتية سلف مسجلة: <strong id="crankVoltText" style="color:var(--text);">--</strong><br/>
+          • فلترة الأعطال: يراقب <strong>P0848</strong> (حساس ضغط زيت الجير الثالث - رقم القطعة 28600-R94-004 + وردة 90471-PW7-A00) ويتجاهل الأكواد الوهمية C0300 و C0301 و C0700.
+        </p>
+        <div id="dtcHistoryList" style="font-size:0.8rem;color:#fca5a5;">لا توجد أعطال حقيقية مسجلة في الذاكرة.</div>
+      </div>
+    </section>
+
+    <!-- 3. MEDIA & YOUTUBE VIEW -->
+    <section class="view-section" id="view-media">
+      <div class="card-box">
+        <div class="card-header">
+          <span>مشغّل الصوتيات والموسيقى</span>
+          <span id="trackTitle" style="font-size:0.76rem;color:var(--muted);">اختر ملفات</span>
         </div>
-        <div class="metric-card ok" id="cardVolt">
-          <span class="m-label">جهد البطارية</span>
-          <span class="m-val" id="voltVal">-- V</span>
-          <span class="m-sub" id="crankMin">أقل فولت سلف: --</span>
+        <audio id="audioPlayer" controls style="width:100%;height:38px;"></audio>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="file" id="audioPicker" accept="audio/*" multiple style="display:none;" />
+          <button class="btn-action primary" onclick="document.getElementById('audioPicker').click()">اختيار أغاني من الجهاز</button>
+          <button class="btn-action" onclick="prevSong()">السابق</button>
+          <button class="btn-action" onclick="nextSong()">التالي</button>
         </div>
-        <div class="metric-card ok" id="cardFuel">
-          <span class="m-label">مستوى الوقود / الإضافي</span>
-          <span class="m-val" id="fuelVal">--</span>
-          <span class="m-sub">يُخفى تلقائياً إذا غير مدعوم</span>
+      </div>
+
+      <div class="card-box">
+        <div class="card-header">
+          <span>يوتيوب السريع</span>
+          <button class="btn-action" onclick="window.open('https://m.youtube.com', '_blank')">فتح يوتيوب</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="ytSearchInput" type="text" placeholder="ابحث في يوتيوب..." style="flex:1;background:#0b1120;border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:#fff;font-size:0.85rem;" />
+          <button class="btn-action primary" onclick="searchYouTube()">بحث</button>
         </div>
       </div>
     </section>
 
-    <!-- AI + Audio + Map -->
-    <section class="panel hide-while-driving">
-      <div class="side-stack">
-        <div class="box">
-          <div class="box-title">
-            <span>المساعد الصوتي الذكي (رفيق)</span>
-            <button id="btnVoice" class="primary" style="padding:4px 10px;">تحدث الآن</button>
-          </div>
-          <div class="ai-reply" id="aiReply">اضغط "تحدث الآن" واسأل عن البطارية، الحرارة، السرعة، أو الأعطال.</div>
+    <!-- 4. PRAYER / REMINDERS VIEW -->
+    <section class="view-section" id="view-prayer">
+      <div class="card-box">
+        <div class="card-header">
+          <span>أذكار وتنبيهات القيادة</span>
+          <button class="btn-action" onclick="speak('سبحان الذي سخر لنا هذا وما كنا له مقرنين وإنا إلى ربنا لمنقلبون')">تشغيل دعاء السفر</button>
         </div>
-
-        <div class="box">
-          <div class="box-title">
-            <span>مشغل الصوتيات المدمج</span>
-            <span id="trackName" style="color:var(--muted);font-weight:400;">جاهز</span>
-          </div>
-          <audio id="audioPlayer" controls style="width:100%;height:32px;"></audio>
-          <div class="row-btns">
-            <input type="file" id="audioFiles" accept="audio/*" multiple style="display:none;" />
-            <button onclick="document.getElementById('audioFiles').click()">اختيار مقاطع</button>
-            <button onclick="prevTrack()">السابق</button>
-            <button onclick="nextTrack()">التالي</button>
-          </div>
-        </div>
-
-        <div class="box" style="flex:1;display:flex;flex-direction:column;">
-          <div class="box-title">
-            <span>الخريطة والموقع الحالي</span>
-            <button onclick="saveCurrentPlace()" style="padding:3px 8px;">حفظ الموقع</button>
-          </div>
-          <iframe id="mapFrame" class="map-frame" loading="lazy"></iframe>
-        </div>
+        <p style="font-size:0.86rem;line-height:1.6;color:#e2e8f0;">
+          "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ"
+        </p>
       </div>
     </section>
-  </main>
+
+    <!-- 5. MAPS VIEW -->
+    <section class="view-section" id="view-map">
+      <div class="card-box" style="flex:1;">
+        <div class="card-header">
+          <span>الخريطة والمواقع المحفوظة</span>
+          <button class="btn-action primary" onclick="saveLocation()">حفظ موقعي الحالي</button>
+        </div>
+        <iframe id="mapFrame" class="map-embed" loading="lazy"></iframe>
+        <div id="savedPlacesList" style="font-size:0.78rem;color:var(--muted);"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- AI Voice Reply Toast -->
+  <div class="ai-toast" id="aiToast"></div>
+
+  <!-- Floating AI Microphone Button -->
+  <button class="fab-mic hide-driving" id="fabMic" onclick="triggerVoice()" title="اسأل رفيق">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+      <line x1="12" x2="12" y1="19" y2="22"/>
+    </svg>
+  </button>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('car', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+      <span>السيارة</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('media', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      <span>الترفيه</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('prayer', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <span>الأذكار</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('map', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span>الخرائط</span>
+    </button>
+  </nav>
 
   <script>
-    // Register Service Worker
+    // 1. Register PWA Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Clock
+    // 2. Navigation Tabs
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    // 3. Clock & Hijri/Gregorian Date
     function updateClock() {
       const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('ar-AE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('clockText').textContent = now.toLocaleTimeString('ar-AE', { hour: '2-digit', minute: '2-digit' });
+      const hr = now.getHours();
+      document.getElementById('greetTag').textContent = hr < 12 ? 'صباح الخير ☀️' : (hr < 18 ? 'مساء النور 🌤️' : 'مساء الخير 🌙');
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Wake Lock (keep screen on)
-    let wakeLock = null;
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-      } catch (e) {}
+    // 4. Keep Screen Awake
+    async function keepAwake() {
+      try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
     }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') requestWakeLock();
-    });
-    requestWakeLock();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+    keepAwake();
 
-    // Arabic Speech Synthesis
+    // 5. Arabic Voice Output & Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('aiToast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 6500);
+    }
     function speak(text) {
+      showToast(text);
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ar-SA';
-      u.rate = 1.0;
       window.speechSynthesis.speak(u);
     }
 
-    // State variables
+    // 6. Telemetry State & Rules
     let obdConnected = false;
     let obdSpeed = null;
     let gpsSpeed = 0;
-    let currentRpm = 0;
-    let currentTemp = null;
-    let currentVolt = null;
+    let rpm = 0;
+    let coolantTemp = null;
+    let batteryVolt = null;
     let minCrankVolt = null;
-    let welcomedThisTrip = false;
-    let lastSpeedWarn = 0;
-    let lowVoltSince = null;
-    let highTempSince = null;
-    let manualFocusOverride = false;
+    let welcomed = false;
+    let lastSpeedAlert = 0;
+    let highTempStart = null;
+    let lowVoltStart = null;
+    let maxSpeed = 0;
+    let speedSamples = [];
+    let manualFocus = false;
 
-    // Auto-boot toggle
     const btnAutoBoot = document.getElementById('btnAutoBoot');
-    if (localStorage.getItem('rafeeq_autoboot') === '1') btnAutoBoot.classList.add('active');
-    btnAutoBoot.onclick = () => {
-      const active = btnAutoBoot.classList.toggle('active');
-      localStorage.setItem('rafeeq_autoboot', active ? '1' : '0');
-      requestWakeLock();
-      speak(active ? 'تم تفعيل وضع التشغيل التلقائي' : 'تم إيقاف التشغيل التلقائي');
-    };
-
-    // Driving Focus Mode
-    document.getElementById('btnFocusToggle').onclick = () => {
-      manualFocusOverride = !manualFocusOverride;
-      document.body.classList.toggle('driving-mode', manualFocusOverride);
-    };
-
-    // GPS Fallback + Map
-    let lastCoords = { lat: 24.2075, lon: 55.7447 };
-    function updateMap(lat, lon) {
-      const d = 0.01;
-      const bbox = `${lon - d},${lat - d},${lon + d},${lat + d}`;
-      document.getElementById('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
+    if (localStorage.getItem('rafeeq_autoboot') === '1') btnAutoBoot.classList.add('active-state');
+    function toggleAutoBoot() {
+      const isOn = btnAutoBoot.classList.toggle('active-state');
+      localStorage.setItem('rafeeq_autoboot', isOn ? '1' : '0');
+      keepAwake();
+      speak(isOn ? 'تم تفعيل وضع التشغيل التلقائي' : 'تم إيقاف التشغيل التلقائي');
     }
-    updateMap(lastCoords.lat, lastCoords.lon);
+
+    function toggleManualFocus() {
+      manualFocus = !manualFocus;
+      document.body.classList.toggle('driving-mode', manualFocus);
+      document.getElementById('btnFocusManual').classList.toggle('active-state', manualFocus);
+    }
+
+    // 7. GPS Speed Fallback & OpenStreetMap
+    let coords = { lat: 24.2075, lon: 55.7447 };
+    function refreshMap(lat, lon) {
+      const d = 0.012;
+      document.getElementById('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+    }
+    refreshMap(coords.lat, coords.lon);
 
     if ('geolocation' in navigator) {
       navigator.geolocation.watchPosition((pos) => {
-        lastCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-        const rawKmh = pos.coords.speed ? pos.coords.speed * 3.6 : 0;
-        // Ignore jitter below 5 km/h when stationary
-        gpsSpeed = rawKmh < 5 ? 0 : Math.round(rawKmh);
-        updateDashboard();
+        coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        const kmh = pos.coords.speed ? pos.coords.speed * 3.6 : 0;
+        // Ignore GPS drift below 5 km/h when stationary
+        gpsSpeed = kmh < 5 ? 0 : Math.round(kmh);
+        renderDashboard();
       }, () => {}, { enableHighAccuracy: true });
     }
 
-    function saveCurrentPlace() {
-      const saved = JSON.parse(localStorage.getItem('rafeeq_places') || '[]');
-      saved.push({ ...lastCoords, time: new Date().toLocaleString('ar-AE') });
-      localStorage.setItem('rafeeq_places', JSON.stringify(saved));
-      updateMap(lastCoords.lat, lastCoords.lon);
+    function saveLocation() {
+      const list = JSON.parse(localStorage.getItem('rafeeq_places') || '[]');
+      list.unshift({ lat: coords.lat.toFixed(5), lon: coords.lon.toFixed(5), time: new Date().toLocaleTimeString('ar-AE') });
+      localStorage.setItem('rafeeq_places', JSON.stringify(list.slice(0, 5)));
+      refreshMap(coords.lat, coords.lon);
+      document.getElementById('savedPlacesList').textContent = `آخر موقع محفوظ: ${list[0].lat}, ${list[0].lon} (${list[0].time})`;
       speak('تم حفظ الموقع الحالي');
     }
 
-    // Core Telemetry & Rules Evaluation
-    function updateDashboard() {
+    // 8. Render Live Gauge & Rules
+    function renderDashboard() {
       const speed = (obdConnected && obdSpeed !== null) ? obdSpeed : gpsSpeed;
       document.getElementById('speedVal').textContent = speed;
-      document.getElementById('speedSrc').textContent = (obdConnected && obdSpeed !== null) ? 'المصدر: كمبيوتر السيارة OBD2' : 'المصدر: GPS احتياطي';
+      document.getElementById('speedSrc').textContent = (obdConnected && obdSpeed !== null) ? 'OBD2 مباشر' : 'GPS احتياطي';
 
-      const ring = document.getElementById('speedRing');
-      ring.classList.remove('warn', 'danger');
-      if (speed > 120) {
-        ring.classList.add('danger');
-        if (Date.now() - lastSpeedWarn > 45000) {
-          lastSpeedWarn = Date.now();
-          speak('حاول تهدي شوية');
-        }
-      } else if (speed >= 100) {
-        ring.classList.add('warn');
+      // Update SVG Arc (max 240 km/h -> dasharray 440)
+      const pct = Math.min(speed / 240, 1);
+      document.getElementById('speedArc').style.strokeDashoffset = 440 - (440 * pct);
+
+      // Speed > 120 km/h voice alert with 45s cooldown
+      if (speed > 120 && Date.now() - lastSpeedAlert > 45000) {
+        lastSpeedAlert = Date.now();
+        speak('حاول تهدي شوية');
+      }
+
+      // Max & Avg speed
+      if (speed > 0) {
+        if (speed > maxSpeed) maxSpeed = speed;
+        speedSamples.push(speed);
+        if (speedSamples.length > 300) speedSamples.shift();
+        const avg = Math.round(speedSamples.reduce((a, b) => a + b, 0) / speedSamples.length);
+        document.getElementById('maxSpeedVal').textContent = maxSpeed;
+        document.getElementById('avgSpeedVal').textContent = avg;
       }
 
       // Auto Driving Focus Mode (> 10 km/h hides extras, < 5 km/h restores)
-      if (!manualFocusOverride) {
+      if (!manualFocus) {
         if (speed > 10) document.body.classList.add('driving-mode');
         else if (speed < 5) document.body.classList.remove('driving-mode');
       }
 
-      // RPM & Welcome greeting once per start
-      document.getElementById('rpmVal').textContent = currentRpm || '--';
-      if (currentRpm >= 550) {
-        document.getElementById('engineState').textContent = 'المحرك يعمل';
-        if (!welcomedThisTrip) {
-          welcomedThisTrip = true;
-          speak('أهلاً وسهلاً');
-        }
-      } else {
-        document.getElementById('engineState').textContent = 'المحرك متوقف';
-        if (speed === 0 && currentRpm === 0) welcomedThisTrip = false;
+      // RPM & One-time Welcome Greeting
+      document.getElementById('rpmVal').textContent = rpm || '--';
+      if (rpm >= 550 && !welcomed) {
+        welcomed = true;
+        speak('أهلاً وسهلاً');
+      } else if (rpm === 0 && speed === 0) {
+        welcomed = false;
       }
 
       // Coolant Temp (> 103C for > 5 seconds)
-      if (currentTemp !== null) {
-        document.getElementById('tempVal').textContent = `${currentTemp} °C`;
+      if (coolantTemp !== null) {
+        document.getElementById('tempVal').textContent = coolantTemp + '°';
         const cTemp = document.getElementById('cardTemp');
-        cTemp.className = 'metric-card ' + (currentTemp < 70 ? 'cold' : currentTemp <= 98 ? 'ok' : currentTemp <= 103 ? 'warn' : 'danger');
-        if (currentTemp > 103) {
-          if (!highTempSince) highTempSince = Date.now();
-          else if (Date.now() - highTempSince > 5000) {
+        cTemp.className = 'mini-card ' + (coolantTemp < 70 ? 'cold' : coolantTemp <= 98 ? 'ok' : coolantTemp <= 103 ? 'warn' : 'danger');
+        if (coolantTemp > 103) {
+          if (!highTempStart) highTempStart = Date.now();
+          else if (Date.now() - highTempStart > 5000) {
             speak('انتبه، حرارة المحرك مرتفعة');
-            highTempSince = Date.now() + 20000;
+            highTempStart = Date.now() + 25000;
           }
         } else {
-          highTempSince = null;
+          highTempStart = null;
         }
       }
 
       // Battery Voltage (< 11.8V for > 5 seconds when engine off)
-      if (currentVolt !== null) {
-        document.getElementById('voltVal').textContent = `${currentVolt.toFixed(1)} V`;
-        if (minCrankVolt === null || currentVolt < minCrankVolt) {
-          minCrankVolt = currentVolt;
-          document.getElementById('crankMin').textContent = `أقل فولت سلف: ${minCrankVolt.toFixed(1)} V`;
+      if (batteryVolt !== null) {
+        document.getElementById('voltVal').textContent = batteryVolt.toFixed(1);
+        if (minCrankVolt === null || batteryVolt < minCrankVolt) {
+          minCrankVolt = batteryVolt;
+          document.getElementById('crankVoltText').textContent = minCrankVolt.toFixed(1) + ' V';
         }
         const cVolt = document.getElementById('cardVolt');
-        cVolt.className = 'metric-card ' + (currentVolt >= 12.2 ? 'ok' : currentVolt >= 11.8 ? 'warn' : 'danger');
-        if (currentVolt < 11.8 && currentRpm < 500) {
-          if (!lowVoltSince) lowVoltSince = Date.now();
-          else if (Date.now() - lowVoltSince > 5000) {
+        cVolt.className = 'mini-card ' + (batteryVolt >= 12.2 ? 'ok' : batteryVolt >= 11.8 ? 'warn' : 'danger');
+        if (batteryVolt < 11.8 && rpm < 500) {
+          if (!lowVoltStart) lowVoltStart = Date.now();
+          else if (Date.now() - lowVoltStart > 5000) {
             speak('تنبيه، جهد البطارية منخفض');
-            lowVoltSince = Date.now() + 20000;
+            lowVoltStart = Date.now() + 25000;
           }
         } else {
-          lowVoltSince = null;
+          lowVoltStart = null;
         }
       }
     }
 
-    // Filter real DTCs (focus on P0848, ignore C0300, C0301, C0700)
-    const IGNORED_CODES = new Set(['C0300', 'C0301', 'C0700']);
-    function processFaultCodes(codes) {
-      const realCodes = codes.filter(c => !IGNORED_CODES.has(c.toUpperCase()));
-      if (realCodes.length > 0) {
-        const banner = document.getElementById('faultBanner');
-        banner.classList.add('show');
-        const hasP0848 = realCodes.includes('P0848');
-        document.getElementById('faultText').textContent = hasP0848
-          ? 'عطل P0848: حساس ضغط زيت الجير الثالث (قطعة 28600-R94-004 + وردة 90471-PW7-A00)'
-          : `أعطال مسجلة: ${realCodes.join(', ')}`;
-        const logs = JSON.parse(localStorage.getItem('rafeeq_dtc_logs') || '[]');
-        logs.push({ codes: realCodes, time: new Date().toISOString(), speed: obdSpeed ?? gpsSpeed, rpm: currentRpm, temp: currentTemp, volt: currentVolt });
-        localStorage.setItem('rafeeq_dtc_logs', JSON.stringify(logs));
-      }
+    // 9. Fault Code Filter (P0848 focus, ignore C0300/C0301/C0700)
+    const FAKE_CODES = new Set(['C0300', 'C0301', 'C0700']);
+    function handleDTCs(list) {
+      const valid = list.filter(c => !FAKE_CODES.has(c.toUpperCase()));
+      if (!valid.length) return;
+      document.getElementById('faultBanner').classList.add('show');
+      const msg = valid.includes('P0848')
+        ? 'عطل P0848: حساس ضغط زيت الجير الثالث (28600-R94-004)'
+        : 'أعطال مسجلة: ' + valid.join(', ');
+      document.getElementById('faultMsg').textContent = msg;
+      const history = JSON.parse(localStorage.getItem('rafeeq_faults') || '[]');
+      history.unshift({ codes: valid, time: new Date().toLocaleString('ar-AE') });
+      localStorage.setItem('rafeeq_faults', JSON.stringify(history.slice(0, 10)));
+      document.getElementById('dtcHistoryList').textContent = `آخر عطل: ${valid.join(', ')} في ${history[0].time}`;
     }
-    function clearFaultLog() {
-      localStorage.removeItem('rafeeq_dtc_logs');
+    function clearFaults() {
+      localStorage.removeItem('rafeeq_faults');
       document.getElementById('faultBanner').classList.remove('show');
+      document.getElementById('dtcHistoryList').textContent = 'تم مسح سجل الأعطال.';
     }
 
-    // Web Bluetooth OBD2 Connection (No Serial popup)
-    let bleCharacteristic = null;
-    document.getElementById('btnBleConnect').onclick = async () => {
+    // 10. Bluetooth OBD2 Connection (No Serial popup)
+    let writeChar = null;
+    async function connectOBD() {
       if (!navigator.bluetooth) {
-        document.getElementById('aiReply').textContent = 'متصفح الشاشة لا يدعم Web Bluetooth مباشرة؛ تأكد من فتحه في Chrome أو ربط القطعة عبر إعدادات الشاشة.';
-        speak('متصفح الشاشة لا يدعم البلوتوث المباشر');
+        speak('هذا المتصفح لا يدعم البلوتوث المباشر، افتح التطبيق في متصفح كروم');
         return;
       }
       try {
@@ -474,125 +797,129 @@
         });
         const server = await device.gatt.connect();
         obdConnected = true;
-        const st = document.getElementById('connStatus');
-        st.textContent = `متصل: ${device.name || 'OBD2'}`;
-        st.classList.add('connected');
+        const badge = document.getElementById('btnConnect');
+        badge.classList.add('connected');
+        document.getElementById('connLabel').textContent = device.name || 'متصل OBD2';
         speak('تم الاتصال بكمبيوتر السيارة');
-        // Hide unsupported fuel card if no fuel PID arrives after 6 seconds
+
+        // Auto-hide unsupported fuel gauge if not supported by Accord 2011 ECU
         setTimeout(() => {
           if (document.getElementById('fuelVal').textContent === '--') {
-            document.getElementById('cardFuel').classList.add('hidden-unsupported');
+            document.getElementById('cardFuel').classList.add('hidden-pid');
           }
         }, 6000);
-        startObdPolling(server);
-      } catch (err) {
-        document.getElementById('aiReply').textContent = 'لم يكتمل اتصال البلوتوث. تأكد من تشغيل السويتش واقتران القطعة.';
-      }
-    };
 
-    async function startObdPolling(server) {
-      const services = await server.getPrimaryServices();
-      for (const svc of services) {
-        const chars = await svc.getCharacteristics();
-        for (const ch of chars) {
-          if (ch.properties.write || ch.properties.writeWithoutResponse) bleCharacteristic = ch;
-          if (ch.properties.notify) {
-            await ch.startNotifications();
-            ch.addEventListener('characteristicvaluechanged', (e) => {
-              const raw = new TextDecoder().decode(e.target.value).trim();
-              parseElmResponse(raw);
-            });
+        const services = await server.getPrimaryServices();
+        for (const s of services) {
+          const chars = await s.getCharacteristics();
+          for (const c of chars) {
+            if (c.properties.write || c.properties.writeWithoutResponse) writeChar = c;
+            if (c.properties.notify) {
+              await c.startNotifications();
+              c.addEventListener('characteristicvaluechanged', ev => {
+                const txt = new TextDecoder().decode(ev.target.value).trim();
+                parseOBD(txt);
+              });
+            }
           }
         }
+        if (writeChar) {
+          for (const initCmd of ['ATZ\r', 'ATE0\r', 'ATSP0\r']) {
+            await writeChar.writeValue(new TextEncoder().encode(initCmd));
+            await new Promise(r => setTimeout(r, 280));
+          }
+          const pids = ['010D\r', '010C\r', '0105\r', 'ATRV\r', '03\r'];
+          let i = 0;
+          setInterval(async () => {
+            if (!obdConnected || !writeChar) return;
+            try { await writeChar.writeValue(new TextEncoder().encode(pids[i++ % pids.length])); } catch (e) {}
+          }, 320);
+        }
+      } catch (e) {
+        showToast('تعذر إكمال الاتصال بالبلوتوث. تأكد من تشغيل السويتش.');
       }
-      if (!bleCharacteristic) return;
-      const cmds = ['ATZ\r', 'ATE0\r', 'ATSP0\r'];
-      for (const c of cmds) {
-        await bleCharacteristic.writeValue(new TextEncoder().encode(c));
-        await new Promise(r => setTimeout(r, 300));
-      }
-      const pids = ['010D\r', '010C\r', '0105\r', 'ATRV\r', '03\r'];
-      let idx = 0;
-      setInterval(async () => {
-        if (!obdConnected || !bleCharacteristic) return;
-        try {
-          await bleCharacteristic.writeValue(new TextEncoder().encode(pids[idx % pids.length]));
-          idx++;
-        } catch (e) {}
-      }, 350);
     }
 
-    function parseElmResponse(line) {
-      const clean = line.replace(/\s+/g, '').toUpperCase();
+    function parseOBD(raw) {
+      const clean = raw.replace(/\s+/g, '').toUpperCase();
       if (clean.startsWith('410D') && clean.length >= 6) {
         obdSpeed = parseInt(clean.substr(4, 2), 16);
       } else if (clean.startsWith('410C') && clean.length >= 8) {
-        currentRpm = Math.round(((parseInt(clean.substr(4, 2), 16) * 256) + parseInt(clean.substr(6, 2), 16)) / 4);
+        rpm = Math.round(((parseInt(clean.substr(4, 2), 16) * 256) + parseInt(clean.substr(6, 2), 16)) / 4);
       } else if (clean.startsWith('4105') && clean.length >= 6) {
-        currentTemp = parseInt(clean.substr(4, 2), 16) - 40;
+        coolantTemp = parseInt(clean.substr(4, 2), 16) - 40;
       } else if (clean.endsWith('V')) {
         const v = parseFloat(clean.replace('V', ''));
-        if (!isNaN(v)) currentVolt = v;
+        if (!isNaN(v)) batteryVolt = v;
       } else if (clean.includes('0848')) {
-        processFaultCodes(['P0848']);
+        handleDTCs(['P0848']);
       }
-      updateDashboard();
+      renderDashboard();
     }
 
-    // Built-in Audio Playlist
-    let playlist = [];
-    let trackIdx = 0;
-    const audioPlayer = document.getElementById('audioPlayer');
-    document.getElementById('audioFiles').onchange = (e) => {
-      playlist = Array.from(e.target.files);
-      if (playlist.length) playTrack(0);
+    // 11. Built-in Music Player & YouTube Search
+    let songs = [];
+    let songIdx = 0;
+    const player = document.getElementById('audioPlayer');
+    document.getElementById('audioPicker').onchange = e => {
+      songs = Array.from(e.target.files);
+      if (songs.length) playSong(0);
     };
-    function playTrack(i) {
-      if (!playlist.length) return;
-      trackIdx = (i + playlist.length) % playlist.length;
-      audioPlayer.src = URL.createObjectURL(playlist[trackIdx]);
-      document.getElementById('trackName').textContent = playlist[trackIdx].name;
-      audioPlayer.play();
+    function playSong(idx) {
+      if (!songs.length) return;
+      songIdx = (idx + songs.length) % songs.length;
+      player.src = URL.createObjectURL(songs[songIdx]);
+      document.getElementById('trackTitle').textContent = songs[songIdx].name;
+      player.play();
     }
-    function nextTrack() { playTrack(trackIdx + 1); }
-    function prevTrack() { playTrack(trackIdx - 1); }
+    function nextSong() { playSong(songIdx + 1); }
+    function prevSong() { playSong(songIdx - 1); }
+    function searchYouTube() {
+      const q = document.getElementById('ytSearchInput').value.trim();
+      window.open('https://m.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank');
+    }
 
-    // Arabic Voice Assistant
+    // 12. Arabic AI Voice Assistant
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    document.getElementById('btnVoice').onclick = () => {
+    function triggerVoice() {
       if (!SpeechRec) {
-        document.getElementById('aiReply').textContent = 'التعرف الصوتي غير مدعوم في هذا المتصفح.';
+        showToast('التعرف الصوتي غير مدعوم في هذا المتصفح.');
         return;
       }
+      const fab = document.getElementById('fabMic');
+      fab.classList.add('listening');
+      showToast('أسمعك الآن... تفضل');
       const rec = new SpeechRec();
       rec.lang = 'ar-AE';
-      document.getElementById('aiReply').textContent = 'أسمعك الآن...';
+      rec.onend = () => fab.classList.remove('listening');
       rec.onresult = (e) => {
         const q = e.results[0][0].transcript;
-        let ans = '';
+        let reply = '';
         if (q.includes('بطار') || q.includes('فولت')) {
-          ans = currentVolt ? `جهد البطارية الحالي ${currentVolt.toFixed(1)} فولت` : 'لا توجد قراءة بطارية متصلة حالياً';
+          reply = batteryVolt ? `جهد البطارية الحالي ${batteryVolt.toFixed(1)} فولت` : 'البطارية غير متصلة حالياً';
         } else if (q.includes('حرار')) {
-          ans = currentTemp !== null ? `حرارة المحرك الآن ${currentTemp} درجة مئوية` : 'حرارة المحرك غير متوفرة حالياً';
+          reply = coolantTemp !== null ? `حرارة المحرك ${coolantTemp} درجة مئوية` : 'قراءة الحرارة غير متوفرة حالياً';
         } else if (q.includes('سرع')) {
-          ans = `السرعة الحالية ${obdSpeed ?? gpsSpeed} كيلومتر في الساعة`;
+          reply = `السرعة الحالية ${obdSpeed ?? gpsSpeed} كيلومتر في الساعة`;
         } else if (q.includes('عطل') || q.includes('فحص')) {
-          const logs = JSON.parse(localStorage.getItem('rafeeq_dtc_logs') || '[]');
-          ans = logs.length ? `يوجد سجل أعطال آخره ${logs[logs.length - 1].codes.join(' و ')}` : 'لا توجد أعطال حقيقية مسجلة حالياً';
-        } else if (q.includes('شغل') || q.includes('اغاني') || q.includes('موسيقى')) {
-          if (playlist.length) { audioPlayer.play(); ans = 'تم تشغيل المقطع الصوتي'; }
-          else ans = 'اختر مقاطع صوتية أولاً من القائمة';
+          const h = JSON.parse(localStorage.getItem('rafeeq_faults') || '[]');
+          reply = h.length ? `يوجد عطل مسجل ${h[0].codes.join(' و ')}` : 'لا توجد أعطال حقيقية مسجلة';
+        } else if (q.includes('شغل') || q.includes('موسيقى') || q.includes('اغاني')) {
+          if (songs.length) { player.play(); reply = 'تم تشغيل الموسيقى'; }
+          else { switchTab('media'); reply = 'اختر المقاطع الصوتية أولاً'; }
         } else if (q.includes('وقف') || q.includes('ايقاف')) {
-          audioPlayer.pause();
-          ans = 'تم إيقاف الصوت';
+          player.pause();
+          reply = 'تم إيقاف الصوت';
+        } else if (q.includes('خريط') || q.includes('موقع')) {
+          switchTab('map');
+          reply = 'تم فتح الخريطة';
         } else {
-          ans = `سمعتك تقول: ${q}. البطارية ${currentVolt ? currentVolt.toFixed(1) + ' فولت' : 'غير متصلة'} والسرعة ${obdSpeed ?? gpsSpeed}.`;
+          reply = `سمعتك: ${q}. السرعة ${obdSpeed ?? gpsSpeed} كم/س والبطارية ${batteryVolt ? batteryVolt.toFixed(1) + ' فولت' : 'غير متصلة'}.`;
         }
-        document.getElementById('aiReply').textContent = ans;
-        speak(ans);
+        speak(reply);
       };
       rec.start();
-    };
+    }
   </script>
 </body>
 </html>

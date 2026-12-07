@@ -1,11 +1,10 @@
 {
-  "name": "رفيق - لوحة قيادة هوندا أكورد",
+  "name": "رفيق - لوحة قيادة أكورد 2011",
   "short_name": "رفيق",
-  "description": "لوحة قيادة ذكية لشاشة السيارة مع OBD2 ومساعد صوتي ومشغل صوتيات وخريطة",
+  "description": "لوحة قيادة ذكية متكاملة لشاشة السيارة والجوال مع OBD2 ومساعد صوتي وموسيقى وخرائط",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
   "dir": "rtl",
