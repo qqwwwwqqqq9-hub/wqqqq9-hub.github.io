@@ -1,20 +1,27 @@
 {
-  "id": "./",
-  "name": "رفيق - لوحة قيادة السيارة",
+  "name": "رفيق - لوحة قيادة هوندا أكورد",
   "short_name": "رفيق",
-  "description": "لوحة قيادة ذكية للسيارة: عداد السرعة، قراءات OBD، مواقيت الصلاة، الخرائط والموسيقى ومساعد صوتي.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./",
+  "description": "لوحة قيادة ذكية لشاشة السيارة مع OBD2 ومساعد صوتي ومشغل صوتيات وخريطة",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["fullscreen", "standalone"],
-  "orientation": "any",
-  "background_color": "#0a0f1e",
-  "theme_color": "#0a0f1e",
-  "categories": ["navigation", "utilities", "travel"],
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
