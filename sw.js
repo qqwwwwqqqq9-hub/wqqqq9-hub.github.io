@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apex-drive-v1';
+const CACHE_NAME = 'kuro-luxury-v1';
 const ASSETS = [
   './',
   './index.html',

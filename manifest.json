@@ -1,12 +1,12 @@
 {
-  "name": "أبكس درايف • نظام السيارة المتكامل",
-  "short_name": "أبكس درايف",
-  "description": "منصة قيادة وتشخيص وملاحة وترفيه متكاملة لهوندا أكورد 2011 وشاشات السيارة",
+  "name": "كورو لكجري • KURO LUXURY COCKPIT",
+  "short_name": "كورو لكجري",
+  "description": "منظومة قيادة فاخرة ومخصصة لشاشات السيارات العرضية وهوندا أكورد 2011",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080c18",
-  "theme_color": "#080c18",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
